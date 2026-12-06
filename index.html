@@ -204,6 +204,54 @@
       font-weight: 500;
     }
 
+    /* コート別進行状況ステータスバー（Aコート・Bコート） */
+    .pace-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin: 8px auto 0;
+    }
+    .pace-card {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1.5px solid #CBD5E1;
+      border-radius: 9px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+    }
+    .pace-court-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 2px;
+    }
+    .pace-badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 900;
+      background: #DCFCE7;
+      color: #166534;
+    }
+    .pace-badge.early {
+      background: #DBEAFE;
+      color: #1E40AF;
+      border: 1px solid #93C5FD;
+    }
+    .pace-badge.delay {
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1px solid #FCD34D;
+    }
+    .pace-badge.normal {
+      background: #DCFCE7;
+      color: #166534;
+    }
+
     /* 進行ステータス＆本部速報ティッカー */
     .stage-pill {
       margin: 10px auto 0;
@@ -669,6 +717,17 @@
         📡 大会データを読み込み中です...
       </div>
 
+      <div class="pace-grid" id="uiPaceGrid">
+        <div class="pace-card">
+          <span class="pace-court-label">🅰️ Aコート進行状況</span>
+          <span class="pace-badge normal" id="uiPaceA">予定通り進行中</span>
+        </div>
+        <div class="pace-card">
+          <span class="pace-court-label">🅱️ Bコート進行状況</span>
+          <span class="pace-badge normal" id="uiPaceB">予定通り進行中</span>
+        </div>
+      </div>
+
       <div class="notice-box" id="uiNoticeBox">
         <span class="notice-tag">本部速報</span>
         <span id="uiLiveNotice">最新のアナウンスを取得しています...</span>
@@ -752,7 +811,7 @@
       <div class="card">
         <div class="card-header">
           <div class="card-title">🏐 1日目 予選リーグ 試合日程・スコア</div>
-          <div class="card-sub">前半・後半 残存内野人数</div>
+          <div class="card-sub">※時間は目安（上の進行状況をご確認ください）</div>
         </div>
         <div id="day1MatchesWrap"></div>
       </div>
@@ -1365,6 +1424,21 @@
       renderDay2Pm();
     }
 
+    function applyPaceBadge(elId, rawText) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const txt = (rawText || "予定通り進行中").trim();
+      el.textContent = txt;
+      el.className = "pace-badge";
+      if (txt.includes("早")) {
+        el.classList.add("early");
+      } else if (txt.includes("遅")) {
+        el.classList.add("delay");
+      } else {
+        el.classList.add("normal");
+      }
+    }
+
     function renderHeader() {
       const s = state.settings;
       if (s.event_dates || s.venue_name) {
@@ -1373,6 +1447,8 @@
       }
       document.getElementById("uiCurrentStage").textContent =
         s.current_stage || "【1日目】予選リーグ 準備中";
+      applyPaceBadge("uiPaceA", s.court_a_pace);
+      applyPaceBadge("uiPaceB", s.court_b_pace);
       document.getElementById("uiLiveNotice").textContent =
         s.live_notice || "本部からの速報アナウンスはここにリアルタイム表示されます。";
 
